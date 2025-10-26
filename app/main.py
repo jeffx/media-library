@@ -5,11 +5,21 @@ from .routers import items, copies, lookup
 
 app = FastAPI(title='Media Inventory API', version='0.1.0')
 
-app.add_middleware(CORSMiddleware, allow_origins=['*'], allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=['*'],
+    allow_credentials=True,
+    allow_methods=['*'],
+    allow_headers=['*'],
+)
 
-@app.get('/')
+@app.get('/', tags=['meta'])
 def root():
     return {'name': 'media-inventory', 'status': 'ok'}
+
+@app.get('/health', tags=['meta'])
+def health():
+    return {'ok': True}
 
 app.include_router(lookup.router)
 app.include_router(items.router)

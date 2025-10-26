@@ -10,3 +10,5 @@ alembic upgrade head
 python seed.py
 uvicorn app.main:app --reload
 ```
+
+Open http://127.0.0.1:8000/docs for Swagger UI.
