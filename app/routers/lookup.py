@@ -11,6 +11,7 @@ from ..schemas import (
     LocationCreate, LocationUpdate, LocationRead,
     CreatorCreate, CreatorUpdate, CreatorRead
 )
+from ..security import require_api_key
 
 router = APIRouter(prefix='/lookup', tags=['lookup'])
 
@@ -23,7 +24,7 @@ def list_tags(db: Session = Depends(get_db)):
     return db.execute(select(models.Tag).order_by(models.Tag.name)).scalars().all()
 
 @router.post('/tags', response_model=TagRead, status_code=201)
-def create_tag(payload: TagCreate, db: Session = Depends(get_db)):
+def create_tag(payload: TagCreate, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     tag = models.Tag(name=payload.name)
     db.add(tag)
     db.commit()
@@ -31,7 +32,7 @@ def create_tag(payload: TagCreate, db: Session = Depends(get_db)):
     return tag
 
 @router.put('/tags/{tag_id}', response_model=TagRead)
-def update_tag(tag_id: int, payload: TagUpdate, db: Session = Depends(get_db)):
+def update_tag(tag_id: int, payload: TagUpdate, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     tag = db.get(models.Tag, tag_id)
     if not tag:
         raise HTTPException(status_code=404, detail='Tag not found')
@@ -42,7 +43,7 @@ def update_tag(tag_id: int, payload: TagUpdate, db: Session = Depends(get_db)):
     return tag
 
 @router.delete('/tags/{tag_id}', status_code=204)
-def delete_tag(tag_id: int, db: Session = Depends(get_db)):
+def delete_tag(tag_id: int, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     tag = db.get(models.Tag, tag_id)
     if tag:
         db.delete(tag)
@@ -54,7 +55,7 @@ def list_locations(db: Session = Depends(get_db)):
     return db.execute(select(models.Location).order_by(models.Location.name)).scalars().all()
 
 @router.post('/locations', response_model=LocationRead, status_code=201)
-def create_location(payload: LocationCreate, db: Session = Depends(get_db)):
+def create_location(payload: LocationCreate, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     loc = models.Location(**payload.model_dump(exclude_unset=True))
     db.add(loc)
     db.commit()
@@ -62,7 +63,7 @@ def create_location(payload: LocationCreate, db: Session = Depends(get_db)):
     return loc
 
 @router.put('/locations/{location_id}', response_model=LocationRead)
-def update_location(location_id: int, payload: LocationUpdate, db: Session = Depends(get_db)):
+def update_location(location_id: int, payload: LocationUpdate, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     loc = db.get(models.Location, location_id)
     if not loc:
         raise HTTPException(status_code=404, detail='Location not found')
@@ -74,7 +75,7 @@ def update_location(location_id: int, payload: LocationUpdate, db: Session = Dep
     return loc
 
 @router.delete('/locations/{location_id}', status_code=204)
-def delete_location(location_id: int, db: Session = Depends(get_db)):
+def delete_location(location_id: int, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     loc = db.get(models.Location, location_id)
     if loc:
         db.delete(loc)
@@ -86,7 +87,7 @@ def list_creators(db: Session = Depends(get_db)):
     return db.execute(select(models.Creator).order_by(models.Creator.sort_name.nulls_last(), models.Creator.name)).scalars().all()
 
 @router.post('/creators', response_model=CreatorRead, status_code=201)
-def create_creator(payload: CreatorCreate, db: Session = Depends(get_db)):
+def create_creator(payload: CreatorCreate, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     c = models.Creator(**payload.model_dump(exclude_unset=True))
     db.add(c)
     db.commit()
@@ -94,7 +95,7 @@ def create_creator(payload: CreatorCreate, db: Session = Depends(get_db)):
     return c
 
 @router.put('/creators/{creator_id}', response_model=CreatorRead)
-def update_creator(creator_id: int, payload: CreatorUpdate, db: Session = Depends(get_db)):
+def update_creator(creator_id: int, payload: CreatorUpdate, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     c = db.get(models.Creator, creator_id)
     if not c:
         raise HTTPException(status_code=404, detail='Creator not found')
@@ -106,7 +107,7 @@ def update_creator(creator_id: int, payload: CreatorUpdate, db: Session = Depend
     return c
 
 @router.delete('/creators/{creator_id}', status_code=204)
-def delete_creator(creator_id: int, db: Session = Depends(get_db)):
+def delete_creator(creator_id: int, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     c = db.get(models.Creator, creator_id)
     if c:
         db.delete(c)

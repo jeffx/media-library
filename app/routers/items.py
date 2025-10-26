@@ -6,6 +6,7 @@ from sqlalchemy import select
 from ..deps import get_db
 from .. import models
 from ..schemas import ItemCreate, ItemUpdate, ItemRead, ItemCreatorLink, TagRead
+from ..security import require_api_key
 
 router = APIRouter(prefix='/items', tags=['items'])
 
@@ -29,7 +30,7 @@ def list_items(
     return db.execute(stmt).scalars().all()
 
 @router.post('', response_model=ItemRead, status_code=201)
-def create_item(payload: ItemCreate, db: Session = Depends(get_db)):
+def create_item(payload: ItemCreate, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     item = models.Item(**payload.model_dump(exclude_unset=True, exclude={'tag_ids'}))
     db.add(item)
     db.flush()
@@ -53,7 +54,7 @@ def get_item(item_id: int, db: Session = Depends(get_db)):
     return _get_item_or_404(db, item_id)
 
 @router.put('/{item_id}', response_model=ItemRead)
-def update_item(item_id: int, payload: ItemUpdate, db: Session = Depends(get_db)):
+def update_item(item_id: int, payload: ItemUpdate, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     item = _get_item_or_404(db, item_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(item, field, value)
@@ -81,7 +82,7 @@ def get_item_tags(item_id: int, db: Session = Depends(get_db)):
     return db.execute(q).scalars().all()
 
 @router.post('/{item_id}/tags/{tag_id}', status_code=204)
-def add_item_tag(item_id: int, tag_id: int, db: Session = Depends(get_db)):
+def add_item_tag(item_id: int, tag_id: int, db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     _ = _get_item_or_404(db, item_id)
     tag = db.get(models.Tag, tag_id)
     if not tag:
@@ -107,7 +108,7 @@ def get_item_creators(item_id: int, db: Session = Depends(get_db)):
     return [ItemCreatorLink(creator_id=r.creator_id, role=r.role, position=r.position) for r in rows]
 
 @router.post('/{item_id}/creators', status_code=204)
-def set_item_creators(item_id: int, links: List[ItemCreatorLink], db: Session = Depends(get_db)):
+def set_item_creators(item_id: int, links: List[ItemCreatorLink], db: Session = Depends(get_db), _auth=Depends(require_api_key)):
     _ = _get_item_or_404(db, item_id)
     db.query(models.ItemCreator).filter(models.ItemCreator.item_id == item_id).delete()
     for link in links:
