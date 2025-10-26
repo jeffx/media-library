@@ -1,7 +1,9 @@
 from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from .routers import items, copies, lookup
+from . import web
 
 app = FastAPI(title='Media Inventory API', version='0.1.0')
 
@@ -24,3 +26,6 @@ def health():
 app.include_router(lookup.router)
 app.include_router(items.router)
 app.include_router(copies.router)
+app.include_router(web.router)
+
+app.mount("/static", StaticFiles(directory="static"), name="static")

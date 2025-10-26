@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Library{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Library</h1>
+
+  <!-- Filters -->
+  <form hx-get="/ui/items" hx-target="#items-list" hx-push-url="true" class="grid gap-3 md:grid-cols-[1fr,240px,140px] mb-4">
+    <input name="q" value="{{ q }}" placeholder="Search title..."
+           class="border rounded-lg px-3 py-2" />
+    <select name="media_type_id" class="border rounded-lg px-3 py-2">
+      <option value="">All media types</option>
+      {% for mt in media_types %}
+      <option value="{{ mt.id }}" {% if media_type_id==mt.id %}selected{% endif %}>
+        {{ mt.label }}
+      </option>
+      {% endfor %}
+    </select>
+    <div class="flex gap-2">
+      <input type="hidden" name="page" value="1" />
+      <button class="border rounded-lg px-3 py-2 bg-white hover:bg-slate-100">Filter</button>
+      <a href="/ui/items" class="border rounded-lg px-3 py-2 bg-white hover:bg-slate-100">Reset</a>
+    </div>
+  </form>
+
+  <!-- Items -->
+  <div id="items-list">
+    <div class="text-sm text-slate-600 mb-2">
+      {{ total_count }} item{{ '' if total_count == 1 else 's' }}
+    </div>
+
+    {% if items|length == 0 %}
+      <div class="p-6 bg-white border rounded-lg">No items found.</div>
+    {% else %}
+      <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {% for item in items %}
+          <a href="/ui/items/{{ item.id }}" class="block bg-white border rounded-xl p-4 hover:shadow-sm">
+            <div class="font-medium line-clamp-2">{{ item.title }}</div>
+            <div class="text-xs text-slate-500 mt-1">
+              {% if item.year %}{{ item.year }} &middot; {% endif %}
+              {{ item.media_type.label if item.media_type else '—' }}
+            </div>
+            {% if item.subtitle %}
+              <div class="text-xs text-slate-600 mt-1 line-clamp-1">{{ item.subtitle }}</div>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      <div class="flex items-center justify-between mt-6">
+        <div class="text-sm text-slate-500">Page {{ page }} &middot; Page size {{ page_size }}</div>
+        <div class="flex gap-2">
+          {% if has_prev %}
+          <a hx-get="/ui/items?q={{ q }}&media_type_id={{ media_type_id or '' }}&page={{ page - 1 }}&page_size={{ page_size }}"
+             hx-target="#items-list" hx-push-url="true"
+             class="border rounded-lg px-3 py-2 bg-white hover:bg-slate-100">Previous</a>
+          {% endif %}
+          {% if has_next %}
+          <a hx-get="/ui/items?q={{ q }}&media_type_id={{ media_type_id or '' }}&page={{ page + 1 }}&page_size={{ page_size }}"
+             hx-target="#items-list" hx-push-url="true"
+             class="border rounded-lg px-3 py-2 bg-white hover:bg-slate-100">Next</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

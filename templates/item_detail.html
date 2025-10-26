@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+  <a href="/ui/items" class="text-sm text-blue-700 hover:underline">&larr; Back to Library</a>
+
+  <div class="mt-3 grid gap-4 md:grid-cols-3">
+    <div class="md:col-span-2 bg-white border rounded-xl p-4">
+      <h1 class="text-2xl font-semibold">{{ item.title }}</h1>
+      {% if item.subtitle %}<div class="text-slate-600">{{ item.subtitle }}</div>{% endif %}
+      <div class="mt-2 text-sm text-slate-600">
+        <span class="inline-block mr-3">{{ item.media_type.label if item.media_type else '—' }}</span>
+        {% if item.year %}<span class="inline-block mr-3">Year: {{ item.year }}</span>{% endif %}
+        {% if item.edition %}<span class="inline-block mr-3">Edition: {{ item.edition }}</span>{% endif %}
+      </div>
+
+      {% if item.publisher_or_label or item.language or item.upc_or_isbn or item.runtime_minutes or item.disc_count or item.volume_number %}
+      <dl class="grid sm:grid-cols-2 gap-y-2 text-sm mt-4">
+        {% if item.publisher_or_label %}<div><dt class="text-slate-500">Publisher/Label</dt><dd>{{ item.publisher_or_label }}</dd></div>{% endif %}
+        {% if item.language %}<div><dt class="text-slate-500">Language</dt><dd>{{ item.language }}</dd></div>{% endif %}
+        {% if item.upc_or_isbn %}<div><dt class="text-slate-500">UPC/ISBN</dt><dd>{{ item.upc_or_isbn }}</dd></div>{% endif %}
+        {% if item.runtime_minutes %}<div><dt class="text-slate-500">Runtime (min)</dt><dd>{{ item.runtime_minutes }}</dd></div>{% endif %}
+        {% if item.disc_count %}<div><dt class="text-slate-500">Disc Count</dt><dd>{{ item.disc_count }}</dd></div>{% endif %}
+        {% if item.volume_number %}<div><dt class="text-slate-500">Volume #</dt><dd>{{ item.volume_number }}</dd></div>{% endif %}
+      </dl>
+      {% endif %}
+
+      {% if item.notes %}
+      <div class="mt-4">
+        <div class="text-slate-500 text-sm">Notes</div>
+        <div class="whitespace-pre-wrap">{{ item.notes }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="bg-white border rounded-xl p-4">
+      <div class="text-sm text-slate-500">Tags</div>
+      {% if tags %}
+        <div class="mt-2 flex flex-wrap gap-2">
+          {% for t in tags %}
+            <span class="inline-block px-2 py-1 rounded-full bg-slate-100 border text-xs">{{ t.name }}</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="mt-2 text-sm text-slate-600">No tags</div>
+      {% endif %}
+
+      <div class="mt-4 text-sm text-slate-500">Creators</div>
+      {% if creators %}
+        <ul class="mt-2 space-y-1 text-sm">
+          {% for link in creators %}
+            <li><span class="font-medium">{{ link.creator.name }}</span>{% if link.role %} — {{ link.role }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="mt-2 text-sm text-slate-600">No creators listed</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="mt-4 bg-white border rounded-xl p-4">
+    <div class="text-sm text-slate-500 mb-2">Copies</div>
+    {% if copies %}
+      <div class="grid md:grid-cols-2 gap-3">
+        {% for c in copies %}
+          <div class="border rounded-lg p-3">
+            <div class="text-sm">
+              {% if c.location %}<span class="font-medium">{{ c.location.name }}</span>{% else %}<span class="text-slate-500">Unassigned</span>{% endif %}
+              {% if c.condition %}<span class="ml-2 text-slate-600">({{ c.condition }})</span>{% endif %}
+            </div>
+            <div class="text-xs text-slate-600 mt-1">
+              {% if c.barcode %}Barcode: {{ c.barcode }} · {% endif %}
+              {% if c.acquired_date %}Acquired: {{ c.acquired_date }}{% endif %}
+            </div>
+            {% if c.notes %}<div class="text-xs text-slate-600 mt-1 whitespace-pre-wrap">{{ c.notes }}</div>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-sm text-slate-600">No copies recorded.</div>
+    {% endif %}
+  </div>
+{% endblock %}
